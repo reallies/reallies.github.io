@@ -289,7 +289,7 @@
   .hero-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
   .hero-cta .btn { font-size: 14px; padding: 10px 16px; }
   .case-head { border-bottom: 1px solid var(--ink); padding-bottom: 22px; margin-bottom: 30px; }
-  .case-head h1 { font-size: clamp(28px, 4.4vw, 40px); }
+  .case-head h1 { font-size: clamp(24px, 3.4vw, 32px); line-height: 1.38; }   /* 12-01 — 제목 = 한 줄 결론(60자 안) · 문장이라 옛 짧은 제목보다 작게 */
   .case-head .kind { font-size: 16px; font-weight: 620; margin: 12px 0 0; }
   .case-head .meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .case-head .caveat { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
@@ -385,6 +385,7 @@
   .spj b { font-size: 15.5px; font-weight: 680; letter-spacing: -0.015em; display: flex; align-items: center; flex-wrap: wrap; transition: color .15s; }
   .spj .what { font-size: 12.5px; line-height: 1.45; }
   .spj .when { font-size: 11.5px; color: var(--muted); }
+  .spj .srole { font-size: 11.5px; font-weight: 600; color: var(--ink-soft); }   /* 역할·팀 규모 — 옛 이력 표에서 옮김(12-01) */
   .spj:hover b { color: var(--accent); }
   .spj:focus-visible, .slead:focus-visible, .ccard:focus-visible, .cnav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .scell { padding: 14px; border-left: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 8px; }
@@ -672,12 +673,7 @@
     .live { border-color: var(--ink); color: var(--ink); }
     a { color: inherit; text-decoration: none; }
     .srow, .ccard { break-inside: avoid; }
-    /* 인쇄본 순서는 그대로 — 히어로 → 단계 표 → 대표 사례 → 이력 → 자격(화면만 사례 먼저 · 04 §3-B 10-12 보정) */
-    .wrap.home { display: flex; flex-direction: column; }
-    .wrap.home > .hero { order: 0; }
-    .wrap.home > #overview { order: 1; }
-    .wrap.home > #cases { order: 2; }
-    .wrap.home > section:not(#overview):not(#cases) { order: 3; }
+    /* 인쇄본 순서 = 화면 순서(12-01 개편으로 카드·이력 표가 빠져 웹과 같아졌다) — 히어로 → 단계 표 → (사례 페이지들) → 자격 */
     /* 소제목만 쪽 끝에 남지 않게 — 짧은 절은 통째로 넘긴다(👤 10-12 「이력」 제목만 1쪽 끝) */
     .shead { break-after: avoid; page-break-after: avoid; }
     .wrap.home > section:not(#overview) { break-inside: avoid; page-break-inside: avoid; }
@@ -685,7 +681,7 @@
     .srow { grid-template-columns: 112px repeat(3, minmax(0, 1fr)); }
     .spj { padding: 6px 8px 6px 0; }
     .spj b { font-size: 10pt; }
-    .spj .what, .spj .when { font-size: 7.5pt; }
+    .spj .what, .spj .when, .spj .srole { font-size: 7.5pt; }
     .sth { padding: 5px 8px; font-size: 9pt; }
     .scell { padding: 6px 8px; gap: 3px; }
     .scell ol { font-size: 8.2pt; line-height: 1.38; }
@@ -770,7 +766,7 @@
   .qr-print .mono { font-size: 7pt; }
   .cnav { display: none !important; }
 }
-/* 사례 쪽 인쇄 — 사례 하나 = A4 한 쪽(👤 10-13). A4 폭이 800px 규칙에 걸려 그림이 세로로 쌓이므로 그림만 가로 배치로 되돌린다(단계 표는 그대로) */
+/* 사례 쪽 인쇄 — 사례 하나 = A4 한 쪽(👤 10-13) → 12-01 개편 후 2쪽까지(기획안 ③). A4 폭이 800px 규칙에 걸려 그림이 세로로 쌓이므로 그림만 가로 배치로 되돌린다(단계 표는 그대로) */
 @media print {
   .cscope { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .ctl { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none !important; padding: 5px 0 0; }
@@ -779,7 +775,7 @@
   .ctl li::before, .ctl li:first-child::before, .ctl li:last-child::before { top: -5px; left: 50%; transform: translateX(-50%); }
   .ctl li:not(:last-child)::after { display: none; }
   .case-head { padding-bottom: 12px; margin-bottom: 16px; }
-  .case-head h1 { font-size: 19pt; }
+  .case-head h1 { font-size: 14.5pt; line-height: 1.4; }   /* 12-01 — 제목 = 한 줄 결론(문장) */
   .case-head .stage { margin-bottom: 6px; }
   .case-head .chips span { font-size: 8.5pt; padding: 2px 8px; }
   .cfig { margin-bottom: 14px; break-inside: avoid; }
@@ -789,7 +785,12 @@
   .sc b { font-size: 8pt; } .sc span { font-size: 8.5pt; line-height: 1.4; }
   .ctl li, .ctl li b { font-size: 8.5pt; } .ctl .ctd { font-size: 8pt; }
   .cbars .btitle, .cbars .bl, .cbars .bv { font-size: 8.5pt; }
-  .cstep { padding: 10px 0; grid-template-columns: 70px 1fr; gap: 12px; break-inside: avoid; }
+  /* 12-01 — 사례당 2쪽까지(기획안 ③) · 긴 「한 일」 칸이 통째로 다음 쪽으로 밀리지 않게 칸 안에서 나눈다.
+     격자(grid)는 쪽을 넘을 때 Chrome이 본문 열을 좁게 접어 문단마다 한 쪽씩 썼다(12-01 실측 16쪽) → 인쇄에선 칸 이름을 띄우고 본문은 왼쪽 여백으로 */
+  .cstep { padding: 10px 0; display: flow-root; break-inside: auto; }
+  .cstep h2 { float: left; width: 70px; }
+  .cstep > div { margin-left: 82px; }
+  .cstep p { break-inside: avoid; orphans: 3; widows: 3; }
   .cstep h2 { font-size: 10.5pt; }
   .cstep p { font-size: 9.5pt; line-height: 1.6; }
   .cstep p + p { margin-top: 5px; }
@@ -1087,8 +1088,13 @@
  .hero .facts > div { padding-block:14px; }
  .hero .facts dt { margin-bottom:6px; }
 }
+/* 휴대폰 — 11-18에는 숫자 네 줄을 숨겼다. 12-02 첫 화면 검수: 「직접 만든 서비스 1개 운영 중」이 휴대폰 첫 화면에서 빠짐 → 다시 보이게.
+   두 칸이면 칸마다 설명 자리가 70px 안팎이라 한 줄씩 쌓고(이름 왼쪽 · 값 오른쪽), 글자·여백만 줄인다 */
 @media screen and (max-width:450px) {
- .hero .facts { display:none; }
+ .hero .facts { grid-template-columns:1fr; gap:0; }
+ .hero .facts > div { grid-template-columns:60px 1fr; gap:10px; padding-block:9px; }
+ .hero .facts dt { margin-bottom:0; font-size:12.5px; }
+ .hero .facts dd { font-size:14px; line-height:1.45; }
  .hero { padding-bottom:28px; }
 }
 @media print { .prose details::details-content { content-visibility:visible; display:block; } }

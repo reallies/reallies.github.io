@@ -197,8 +197,7 @@ async function syncFigs(stages) {
   for (const list of Object.values(figs)) for (const f of list) {
     if (!f.from_case) continue;
     const c = stages.cases.find((x) => x.path === f.from_case) ?? die(`웹_그림.md: 사례 「${f.from_case}」가 없습니다`);
-    if (c.fig.scope) f.scope = c.fig.scope;
-    if (c.fig.tl) f.tl = c.fig.tl;
+    for (const k of ['scope', 'people', 'tl']) if (c.fig[k]) f[k] = c.fig[k];
   }
   return figs;
 }
@@ -257,6 +256,7 @@ async function syncProfile() {
  *
  * 칸 문장은 볼트의 지원서 원고 본문 마커에서 글자 그대로 읽는다 — 외부 세션 작문 + 사용자 채택본.
  * 웹_단계.md 에는 사실 줄·라벨만 있다. 원고를 한 벌로 두려고 복사본을 만들지 않는다.
+ * 사례 칸 = {prefix}_결론(제목) · _상황 · _한일 · _결과 (2026-12-01 개편 · 옛 문제·해결·결과)
  */
 // 문단 나눔 — 원고 글자는 그대로 두고 웹_단계.md `split`에 적은 문장 머리 앞에서만 나눈다
 function splitAt(paras, heads, where) {
@@ -297,8 +297,11 @@ async function syncStages() {
     ...c,
     stageName: cfg.stages.find((s) => s.no === c.stage).name,
     path: cfg.stages.find((s) => s.no === c.stage).path,
-    steps: ['문제', '해결', '결과'].map((k) => ({ label: k, paras: splitAt(need(`${c.prefix}_${k}`).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean), c.split?.[k] ?? [], `${c.prefix}_${k}`) })),
+    // 12-01 개편 — 제목 = 원고 `결론` 칸(웹_단계.md title 대신) · 본문 = 상황 · 한 일 · 결과(문단 = 원고의 빈 줄)
+    title: need(`${c.prefix}_결론`),
+    steps: [['상황', '상황'], ['한일', '한 일'], ['결과', '결과']].map(([k, label]) => ({ label, paras: splitAt(need(`${c.prefix}_${k}`).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean), c.split?.[k] ?? [], `${c.prefix}_${k}`) })),
   }));
+  for (const c of cases) if (/\n/.test(c.title)) die(`${c.prefix}_결론 칸은 한 줄이어야 합니다(페이지 제목 자리)`);
   const data = { title: cfg.title, stages: cfg.stages, rows, cases, source: path.relative(VAULT_ROOT, src) };
 
   // 공개 지면 금지 문자 — 마이리얼트립 build.py 금지 목록과 같다

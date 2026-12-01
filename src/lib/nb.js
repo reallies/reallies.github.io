@@ -13,12 +13,21 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 
 /* Astro 템플릿용 — 문자열 → HTML 문자열(set:html) */
 export function nb(s = '') {
-  /* **강조**(👤 10-13 칸당 핵심 구절 하나) — 어절 경계에서만 열고 닫는다. 표지를 어절 밖으로 빼야 nb span과 엇갈리지 않는다 */
+  /* **강조**(👤 10-13 칸당 핵심 구절 하나) — 어절마다 <strong>을 열고 닫아 nb span과 엇갈리지 않게 한다.
+     12-01 개편 원고는 강조가 어절 중간에서 닫힌다(「**문제 근거**로」) — 예전처럼 어절 끝에서만 닫으면 <strong>이 안 닫혀 뒤 문단까지 굵어졌다 */
+  let bold = false;
   return esc(dots(String(s)).replace(/\*\*(.+?)\*\*/g, '\u0001$1\u0002'))
     .replace(/[^\s]+/g, (w) => {
-      const open = w.startsWith('\u0001'), close = w.endsWith('\u0002');
-      const core = w.slice(open ? 1 : 0, close ? -1 : undefined);
-      return (open ? '<strong>' : '') + (NB_TOKEN.test(core) ? `<span class="nb">${core}</span>` : core) + (close ? '</strong>' : '');
+      const parts = w.split(/([\u0001\u0002])/);
+      let inner = bold ? '<strong>' : '';
+      for (const p of parts) {
+        if (p === '\u0001') { if (!bold) inner += '<strong>'; bold = true; }
+        else if (p === '\u0002') { if (bold) inner += '</strong>'; bold = false; }
+        else inner += p;
+      }
+      if (bold) inner += '</strong>';
+      inner = inner.replaceAll('<strong></strong>', '');
+      return NB_TOKEN.test(w.replace(/[\u0001\u0002]/g, '')) ? `<span class="nb">${inner}</span>` : inner;
     });
 }
 

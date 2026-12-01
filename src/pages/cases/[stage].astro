@@ -1,15 +1,15 @@
 ---
-import ProjectSummary from '../../components/ProjectSummary.astro';
 import Base from '../../layouts/Base.astro';
 import stages from '../../data/stages.json';
 import { getCollection } from 'astro:content';
 import MediaBlock from '../../components/MediaBlock.astro';
-import { tlCols, gallery } from '../../lib/figs.js';
+import { figHtml } from '../../lib/figs.js';
 import { nb } from '../../lib/nb.js';
 import QRCode from 'qrcode';
 
 /* 단계별 대표 사례 — 경로는 단계 이름으로 낸다(프로젝트 이름이 아니다 · 04 §3-B).
-   문제·해결·결과 문장은 볼트 지원서 원고 그대로(sync) · 그림 값은 웹_단계.md 사실 줄 */
+   제목(한 줄 결론)·상황·한 일·결과 문장은 볼트 원고 그대로(sync · 12-01 개편 두괄식) · 그림 값은 웹_단계.md 사실 줄
+   그림 HTML은 프로젝트 페이지와 같은 함수(figs.js)로 낸다 — 모양을 한 벌로 */
 export function getStaticPaths() {
   return stages.cases.map((c) => ({ params: { stage: c.path }, props: { c } }));
 }
@@ -22,12 +22,14 @@ const prev = stages.cases[i - 1];
 const next = stages.cases[i + 1];
 const no = (n) => String(n).padStart(2, '0');
 const fig = c.fig;
+// 결론 칸의 **강조**는 제목에선 뺀다(제목 전체가 굵다) · 쉼표 뒤에서만 줄을 나눌 수 있게 끊는다
+const plain = (t) => t.replaceAll('**', '');
 // 인쇄본(PDF) 전용 — 종이로 읽는 사람이 그림·화면을 웹에서 보게 한다(👤 10-13)
 const webUrl = new URL(`${base}/cases/${c.path}`, Astro.site).href;
 const qr = await QRCode.toString(webUrl, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
 const pd = row ? (await getCollection('projects')).find((p) => p.data.slug === row.slug)?.data : undefined;
 ---
-<Base title={`${c.stageName} · ${c.title}`} description={`${c.meta} · ${c.steps[0].paras[0].replaceAll('**', '')}`}>
+<Base title={`${c.stageName} · ${c.pj}`} description={`${plain(c.title)} ${plain(c.steps[0].paras[0])}`}>
   <div class="wrap">
     <section style="padding-top:48px">
       <a class="back" href={`${base}/#overview`}>← 전체 프로젝트</a>
@@ -39,48 +41,13 @@ const pd = row ? (await getCollection('projects')).find((p) => p.data.slug === r
 
       <header class="case-head">
         <p class="stage"><span class="mono">Step {no(c.stage)}</span><span>{c.stageName}</span></p>
-        <h1>{c.title.split(/(?<=때) /).map((x, i) => <>{i > 0 && ' '}<span class="seg">{x}</span></>)}</h1>
+        <h1>{plain(c.title).split(/(?<=,) /).map((x, i) => <>{i > 0 && ' '}<span class="seg">{x}</span></>)}</h1>
         <p class="chips">{c.meta.split(' · ').map((m) => <span>{m}</span>)}</p>
       </header>
 
-      {row && <ProjectSummary slug={row.slug} compact />}
+      {/* 옛 요약 블록(문제·내 판단·확인한 결과 · 웹_편집.json)은 12-01 개편에서 뺐다 — 제목 = 한 줄 결론이라 같은 말이 옛 문장으로 두 번 나왔다. 프로젝트 페이지에는 남는다 */}
 
-      <figure class="cfig">
-        {fig.gallery && <Fragment set:html={gallery(fig.gallery, base, `${c.pj} 화면`)} />}
-        {fig.bars && (
-          <div class="cbars">
-            {fig.bars.map((g) => (
-              <div class="bgroup">
-                <p class="btitle">{g.t}</p>
-                {g.r.map((b) => (
-                  <div class:list={['brow', { hi: b.hi }]}>
-                    <span class="bl">{b.l}</span>
-                    <span class="bar"><i style={`width:${b.v}%`}></i></span>
-                    <span class="bv mono">{b.v.toFixed(1)}%</span>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {fig.scope && (
-          <div class="cscope">
-            {fig.scope.map((x) => (
-              <div class:list={['sc', { out: x.out, cut: x.cut }]}>
-                <b>{x.b}</b>
-                {x.s.map((t) => <span>{t.replaceAll(' · ', '\u00a0· ')}</span>)}
-              </div>
-            ))}
-          </div>
-        )}
-        {fig.tl && (
-          <ol class="ctl" style={`grid-template-columns:${tlCols(fig.tl.length)};--n:${fig.tl.length}`}>
-            {fig.tl.map((t) => (
-              <li class:list={{ end: t.end }}><b>{t.b}</b>{t.d && <i class="ctd">{t.d}</i>}{(t.s ?? []).map((x) => <span>{x.replaceAll(' · ', '\u00a0· ')}</span>)}</li>
-            ))}
-          </ol>
-        )}
-      </figure>
+      <Fragment set:html={figHtml(fig, base, 'cfig')} />
 
       {row && <p class="case-detail-link"><a href={`${base}/projects/${row.slug}`}>역할·구현 상세 보기 →</a></p>}
       <div class="csteps">

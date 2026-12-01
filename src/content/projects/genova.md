@@ -34,8 +34,8 @@ tags: ["PM","AI","팀프로젝트","기업실무"]
 
 ## 내린 결정
 
-- **범위를 잘랐다**\
-  여러 기능을 하나로 묶으면 코드 규모가 커지고 기간 내 완주가 어렵다고 판단했다. 스토리보드와 캔버스를 독립 제품으로 다시 나눠 범위에서 제외했다. 디자인 시스템은 전 팀 공통으로 통일해 이후 통합 가능성은 남겼다.
+- **원 요청 범위로 문서를 고쳤다**\
+  킥오프 때 나온 올인원 플랫폼 구상이 문서에 반복돼, 스토리보드와 캔버스를 독립 기능으로 나누고 제품 요구사항 문서와 회의록을 고쳤다. 팀은 회의록 머리의 범위 문구에서 캔버스를 보여 주고 정리하는 자유 배치 보드로 두고, 생성·컷 순서·프롬프트 연결에 영향이 없게 정했다. 팀은 자동 연동을 제외하고 원 요청에 있던 캔버스를 따로 만들었으며, 디자인 시스템은 통일했다. 범위에서 뺀 것은 클라이언트가 처음 요청한 8개 항목 밖의 올인원 통합 플랫폼이었다.
 - **배치안을 다시 좁혔다**\
   캔버스 배치안 투표에서는 4번 안이 가독성 때문에 가장 많은 표를 받았고, 이후 컷별 프롬프트 저장과 내보내기 위치까지 논의가 번졌다. 다른 PM이 MVP인데 너무 완벽하게 하려다 문제가 계속 생긴다고 지적했고, 그 지적을 받아 1번 안으로 가고 2–4번은 향후 방향으로 보여 주자고 제안했다. 1번 안으로 확정됐고 2–4번은 향후 방향 제시용으로 남았다.
 - **발표 5일 전 산출 구조 변경을 반영했다**\
@@ -44,7 +44,7 @@ tags: ["PM","AI","팀프로젝트","기업실무"]
   요청을 바로 코드에 반영하지 않고 바뀌는 영역과 우선순위를 정했다. 계획하던 이미지 품질 개선 테스트는 포기했다. 개발자 3명에게 각자 맡은 파트를 기준으로 바뀌는 점을 나눠 확인했다. QA → 수정 사항 QA → 전체 QA → 시연 순서로 반복하며 발견한 버그를 전달했다.
 
 
-<figure class="cfig pfig"><div class="cscope"><div class="sc"><b>처음 구조</b><span>이미지 9장을 합치는 구조</span></div><div class="sc out"><b>바꾼 구조</b><span>3×3 그리드 이미지 1장을 만드는 구조</span></div></div><ol class="ctl" style="grid-template-columns:repeat(4, minmax(0, 1fr));--n:4"><li class=""><b>킥오프</b><i class="ctd">06.23</i></li><li class=""><b>일정 재계획</b><i class="ctd">발표 직전 주</i><span>9장 합성에서</span><span>3×3 그리드 1장으로</span></li><li class=" end"><b>MVP 배포</b><i class="ctd">07.29</i><span>사내 발표</span></li><li class=""><b>인계</b><i class="ctd">08.03</i><span>제출물 6종</span><span>참여 종료</span></li></ol></figure>
+<figure class="cfig pfig"><div class="fpart"><p class="btitle">생성 방식을 바꾸면 손대야 했던 곳과 마감까지 한 것</p><div class="cscope"><div class="sc"><b>생성 로직</b><span>새 브랜치에 한 장 방식</span><span>07.24 병합</span></div><div class="sc"><b>화면</b><span>방식 전환 화면</span><span>07.24</span></div><div class="sc"><b>프롬프트</b><span>통합 프롬프트</span></div><div class="sc"><b>PDF 내보내기</b><span>한 장에 맞춤</span><span>07.25</span></div><div class="sc cut"><b>컷 재생성</b><span>실패 시 재생성 버튼</span><span>07.27</span><span>한 컷만 다시 만들기는 못 함</span></div></div></div><div class="fpart"><p class="btitle">변경 요청에서 발표까지 5일</p><ol class="ctl" style="grid-template-columns:repeat(7, minmax(0, 1fr));--n:7"><li class=""><b>변경 요청</b><i class="ctd">07.24 11:22</i><span>클라이언트</span></li><li class=""><b>비교 뒤 회신</b><i class="ctd">17:13</i><span>같은 시나리오</span><span>두 방식 결과</span></li><li class=""><b>한 장으로 확정</b><i class="ctd">19:11</i><span>클라이언트</span></li><li class=""><b>주말 작업</b><i class="ctd">07.25 ~ 27</i><span>오류 안내 · PDF</span><span>재생성 버튼</span></li><li class=""><b>리허설</b><i class="ctd">07.28</i><span>캔버스 걸림 목록</span></li><li class=" end"><b>발표</b><i class="ctd">07.29</i><span>라이브 시연</span></li><li class=""><b>인계</b><i class="ctd">08.03</i><span>제출물 6종</span></li></ol></div></figure>
 
 ## 문서 거버넌스
 

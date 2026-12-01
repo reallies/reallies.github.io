@@ -31,12 +31,18 @@ function bars(groups) {
   }).join('')}</div>`;
 }
 
-const scope = (xs) => `<div class="cscope">${xs.map((x) =>
+/* scope · people · tl 은 배열 또는 { t: 제목, r: [...] } — 제목이 있으면 그 그림과 한 묶음(.fpart)으로 붙인다(12-01 개편) */
+const titled = (x, html) => {
+  const { t, r } = Array.isArray(x) ? { r: x } : x;
+  return t ? `<div class="fpart"><p class="btitle">${esc(t)}</p>${html(r)}</div>` : html(r);
+};
+const scopeRow = (xs) => `<div class="cscope">${xs.map((x) =>
   `<div class="${cls('sc', { out: x.out, cut: x.cut })}"><b>${esc(x.b)}</b>${x.s.map((t) => `<span>${nb(t)}</span>`).join('')}</div>`).join('')}</div>`;
+const scope = (x) => titled(x, scopeRow);
 
 /* 타임라인 — 칸마다 점이 글 가운데 위에 · 선은 첫 점~마지막 점(양 끝은 반 칸씩 안으로) */
 const tlCols = (n) => `repeat(${n}, minmax(0, 1fr))`;
-const tl = (xs) => `<ol class="ctl" style="grid-template-columns:${tlCols(xs.length)};--n:${xs.length}">${xs.map((t) =>
+const tlRow = (xs) => `<ol class="ctl" style="grid-template-columns:${tlCols(xs.length)};--n:${xs.length}">${xs.map((t) =>
   `<li class="${cls('', { end: t.end })}"><b>${esc(t.b)}</b>${t.d ? `<i class="ctd">${esc(t.d)}</i>` : ''}${(t.s ?? []).map((x) => `<span>${nb(x)}</span>`).join('')}</li>`).join('')}</ol>`;
 
 /* 흐름 — 상자를 화살표로 잇는다. zone이 같은 상자는 한 테두리로 묶고 이름을 단다. e = 화살표 위 글자 */
@@ -56,9 +62,11 @@ function flow(items) {
     : row(g.items))).join('')}</div>`;
 }
 
+const tl = (x) => titled(x, tlRow);
+
 export { tlCols };
 
-export function figHtml(fig, base = '') {
+export function figHtml(fig, base = '', cls_ = 'cfig pfig') {
   const parts = [];
   if (fig.title) parts.push(`<p class="ftitle">${esc(fig.title)}</p>`);
   if (fig.gallery && fig.cap) parts.push(`<p class="gsrc">${esc(fig.cap)}</p>`);
@@ -66,7 +74,8 @@ export function figHtml(fig, base = '') {
   if (fig.flow) parts.push(flow(fig.flow));
   if (fig.bars) parts.push(bars(fig.bars));
   if (fig.scope) parts.push(scope(fig.scope));
+  if (fig.people) parts.push(scope(fig.people));
   if (fig.tl) parts.push(tl(fig.tl));
   if (fig.cap && !fig.gallery) parts.push(`<figcaption class="fcap">${esc(fig.cap)}</figcaption>`);
-  return `<figure class="cfig pfig">${parts.join('')}</figure>`;
+  return `<figure class="${cls_}">${parts.join('')}</figure>`;
 }
