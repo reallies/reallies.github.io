@@ -78,7 +78,7 @@ AWS와 Nginx로 서비스를 배포하고 프록시 장애에 대응했다. 레�
 | --- | --- |
 | Frontend | React · react-router · @hello-pangea/dnd |
 | Backend | Node.js/Express · Prisma ORM · Swagger |
-| DB | **PostgreSQL** (13개 도메인 모델 · enum 9종) |
+| DB | **PostgreSQL** (13개 도메인 모델 · enum 8종) |
 | 인증 | JWT + OAuth2.0 (Google/Naver/Kakao) |
 | 외부 API | OpenAI · **Kakao Map**(지도·로드뷰) · **Google Places**(영업시간) · OpenWeather · 기상청 |
 | 배포 | **AWS + Nginx** (모노레포 / npm workspaces) |
