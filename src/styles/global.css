@@ -774,11 +774,11 @@
   .ctl li, .ctl li:first-child, .ctl li:last-child { padding: 12px 0 0; align-items: center; text-align: center; white-space: nowrap; }
   .ctl li::before, .ctl li:first-child::before, .ctl li:last-child::before { top: -5px; left: 50%; transform: translateX(-50%); }
   .ctl li:not(:last-child)::after { display: none; }
-  .case-head { padding-bottom: 12px; margin-bottom: 16px; }
+  .case-head { padding-bottom: 8px; margin-bottom: 10px; }   /* 12-02 C4 — 기획 사례가 둘째 쪽에 결과 몇 줄만 남기던 빈 쪽을 없앤다(간격 · 줄 간격만 조임 · 글자 크기 그대로) */
   .case-head h1 { font-size: 14.5pt; line-height: 1.4; }   /* 12-01 — 제목 = 한 줄 결론(문장) */
   .case-head .stage { margin-bottom: 6px; }
   .case-head .chips span { font-size: 8.5pt; padding: 2px 8px; }
-  .cfig { margin-bottom: 14px; break-inside: avoid; }
+  .cfig { margin-bottom: 8px; break-inside: avoid; }
   .cfig .gal { height: 62mm; overflow: hidden; }   /* 운영 사례 화면 캡처 — 결과 문단이 다음 쪽으로 밀리지 않게 */
   .cfig .gal img { height: 62mm; width: auto; max-width: 100%; object-fit: cover; object-position: top; }
   .sc { padding: 8px 10px; }
@@ -787,12 +787,12 @@
   .cbars .btitle, .cbars .bl, .cbars .bv { font-size: 8.5pt; }
   /* 12-01 — 사례당 2쪽까지(기획안 ③) · 긴 「한 일」 칸이 통째로 다음 쪽으로 밀리지 않게 칸 안에서 나눈다.
      격자(grid)는 쪽을 넘을 때 Chrome이 본문 열을 좁게 접어 문단마다 한 쪽씩 썼다(12-01 실측 16쪽) → 인쇄에선 칸 이름을 띄우고 본문은 왼쪽 여백으로 */
-  .cstep { padding: 10px 0; display: flow-root; break-inside: auto; }
+  .cstep { padding: 7px 0; display: flow-root; break-inside: auto; }
   .cstep h2 { float: left; width: 70px; }
   .cstep > div { margin-left: 82px; }
   .cstep p { break-inside: avoid; orphans: 3; widows: 3; }
   .cstep h2 { font-size: 10.5pt; }
-  .cstep p { font-size: 9.5pt; line-height: 1.6; }
+  .cstep p { font-size: 9.5pt; line-height: 1.5; }
   .cstep p + p { margin-top: 5px; }
 }
 
