@@ -19,6 +19,8 @@ const siteQr = await QRCode.toString(siteUrl, { type: 'svg', margin: 4, errorCor
 /* 서비스 분석은 계속 늘어난다 — 홈은 최신 3건만, 나머지는 목록 페이지로. 인쇄본에서는 숨긴다 */
 const analyses = await getAnalyses();
 const HOME_ANALYSES = 3;
+// 섹션 부제(12-03 E3 · 👤 채택 외부 제안을 사실 대조 후 외부 교정 · 볼트 `첫화면/E3_261203/작문산출_E3_교정2.md` 글자 그대로)
+const ANALYSIS_SUB = '공개 화면·자료로 가격·혜택·판매·배송·회원 조건과 UX를 역설계한 기록입니다.';
 const leadOf = (pj, no) => stages.cases.find((c) => c.pj === pj && c.stage === no);
 ---
 <Base heroPdf>
@@ -109,6 +111,7 @@ const leadOf = (pj, no) => stages.cases.find((c) => c.pj === pj && c.stage === n
         <h2>서비스 분석</h2>
         {analyses.length > HOME_ANALYSES && <a href={`${base}/analysis/`}>전체 {analyses.length}건 보기</a>}
       </div>
+      <p class="ssub">{ANALYSIS_SUB}</p>
       <AnalysisList items={analyses.slice(0, HOME_ANALYSES)} />
     </section>
 

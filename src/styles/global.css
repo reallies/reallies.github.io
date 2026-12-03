@@ -899,6 +899,10 @@
 .arow:hover .aname { text-decoration: underline; }
 .aproblem { font-size: 15.5px; font-weight: 620; letter-spacing: -0.01em; overflow-wrap: break-word; min-width: 0; }
 .ameta { display: flex; gap: 14px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+/* 12-03 E3 — 카드 보조 설명(제목 아래 한 줄) · 섹션 부제 */
+.acard { display: block; margin-top: 4px; font-size: 14px; font-weight: 450; letter-spacing: -0.005em; color: var(--muted); }
+.shead:has(+ .ssub) { margin-bottom: 8px; }
+.ssub { margin: 0 0 20px; font-size: 14.5px; line-height: 1.6; color: var(--muted); overflow-wrap: break-word; word-break: keep-all; }
 @media (max-width: 720px) {
   .arow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .ameta { margin-top: 2px; }

@@ -34,6 +34,8 @@ const analysis = defineCollection({
     service: z.string(),                                // 목록에 쓰는 서비스명
     problem: z.string(),                                // 고른 문제 한 줄
     analyzed: z.string().regex(/^\d{4}\.\d{2}\.\d{2}$/),  // 분석일 — 최신순 정렬에도 쓴다
+    card: z.string().optional(),                        // 목록 카드 보조 설명 한 줄(12-03 E3 · 볼트 `첫화면/E3_261203/작문산출_E3_교정2.md` 글자 그대로)
+    tag: z.string().default('설계 비교'),                 // 목록 카드 태그(12-03 👤 채택 외부 제안 · 없으면 옛 값)
     brief: z.object({                                   // 처음 보는 사람이 읽는 요약. 본문 전체는 /full 에 둔다
       glance: z.array(row),
       context: z.array(row),
