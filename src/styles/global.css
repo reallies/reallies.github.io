@@ -141,15 +141,26 @@
     transition: background .15s, color .15s, transform .1s;
   }
   .btn:hover { background: var(--ink); color: var(--paper); }
-  /* 테마 단추 — 글자 없는 반원 표시. 눌러서 바뀌는 상태는 aria-label이 말한다 */
-  .btn.theme { cursor: pointer; font: inherit; line-height: 1; display: inline-flex; align-items: center; }
-  .btn.theme i { display: block; width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
-  .btn.theme:active { transform: translateY(1px); }
+  /* 테마 단추 — 왼쪽 아래에 떠 있는 둥근 단추(👤 12-03 머리 메뉴에서 옮김). 글자 없는 반원 표시 · 눌러서 바뀌는 상태는 aria-label이 말한다
+     오른쪽 아래는 1280px 미만 목차 단추 자리라 왼쪽에 둔다 · 터치 44px · 아이폰 아래·옆 안전 영역만큼 띄운다 · 인쇄에는 안 나온다(아래 인쇄 블록) */
+  .themefab {
+    position: fixed; z-index: 21;
+    left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--hairline); background: var(--surface); color: var(--ink);
+    font: inherit; cursor: pointer;
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--paper) 60%, black);
+    transition: border-color .15s, color .15s, transform .1s;
+  }
+  .themefab i { display: block; width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+  .themefab:hover { border-color: var(--accent); color: var(--accent); }
+  .themefab:active { transform: translateY(1px); }
+  .themefab:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .btn.primary { background: var(--ink); color: var(--paper); }
   .btn.primary:hover { opacity: 0.84; }
-  /* 머리 줄 단추는 본문 줄 간격을 물려받아 46px이었다 — 36px 안팎으로 낮춘다. 테마 단추는 옆 단추 높이에 맞춰 늘어난다 */
+  /* 머리 줄 단추는 본문 줄 간격을 물려받아 46px이었다 — 36px 안팎으로 낮춘다 */
   .topbar .btn { line-height: 1.2; padding-block: 9px; }
-  .topbar .btn.theme { padding: 0 10px; }
   .btn:active { transform: translateY(1px); }
   .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -634,7 +645,7 @@
       --muted: #555; --hairline: #bbb; --accent: #000; --signal: #000;
       --well: #f1f1f1; --ink-soft: #333;
     }
-    .topbar, .back, .skip, .hero-cta, .cthumb { display: none !important; }
+    .topbar, .back, .skip, .hero-cta, .cthumb, .themefab { display: none !important; }
     body { font-size: 9.5pt; line-height: 1.42; }
     .wrap { max-width: none; padding: 0; }
     header.hero { padding-top: 0; display: block; }

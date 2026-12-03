@@ -97,10 +97,11 @@ const schemas = [personSchema, siteSchema, ...jsonld];
           {/* 첫 화면은 히어로 버튼이 PDF를 맡아 머리 메뉴에서는 뺀다(👤 10-12) */}
           {!heroPdf && <a class="btn nav-pdf" href={`${base}/hyunseok-oh-portfolio.pdf`} download="오현석_포트폴리오.pdf"><span class="wide">포트폴리오 </span>PDF</a>}
           <a class="btn primary" href="#" data-mail>이메일</a>
-          <button type="button" class="btn theme" data-theme-toggle aria-label="다크 모드로 전환"><i aria-hidden="true"></i></button>
         </nav>
       </div>
     </div>
+    {/* 테마 단추 — 머리 메뉴에서 빼 왼쪽 아래에 떠 있게 했다(👤 12-03). 오른쪽 아래는 좁은 화면의 목차 단추 자리 */}
+    <button type="button" class="themefab" data-theme-toggle aria-label="다크 모드로 전환"><i aria-hidden="true"></i></button>
 
     <main id="main">
       <slot />
