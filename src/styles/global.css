@@ -455,8 +455,8 @@
   .brow .bv { text-align: right; font-weight: 650; }
   .brow.hi .bv { color: var(--accent); }
   /* ---------- 그림 한 벌(2026-10-12 1단계): 강조 = 강조색 테두리 · 제외 = 점선 + 흐린 톤 · 선은 첫 점~마지막 점 ---------- */
-  .cscope { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-  .sc { border: 1px solid var(--hairline); border-radius: 3px; padding: 14px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
+  .cscope { display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 10px; }   /* 12-06 같은 폭 → 글 길이만큼 — 긴 칸만 여러 줄로 접혀 짧은 칸 아래가 비던 것(👤 「박스 여백이 커서 어색」) */
+  .sc { border: 1px solid var(--hairline); border-radius: 3px; padding: 10px 12px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
   .sc b { font-size: 12px; color: var(--muted); font-weight: 650; margin-bottom: 2px; }
   .sc span { font-size: 13.5px; line-height: 1.5; }
   .sc.out, .fbox.hi { border-color: var(--accent); }  /* 강조 = 강조색 테두리 하나(배경 톤·막대 없음 · 10-12 👤 A안) */
@@ -779,7 +779,7 @@
 }
 /* 사례 쪽 인쇄 — 사례 하나 = A4 한 쪽(👤 10-13) → 12-01 개편 후 2쪽까지(기획안 ③). A4 폭이 800px 규칙에 걸려 그림이 세로로 쌓이므로 그림만 가로 배치로 되돌린다(단계 표는 그대로) */
 @media print {
-  .cscope { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .cscope { grid-auto-flow: column; grid-auto-columns: auto; }
   .ctl { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none !important; padding: 5px 0 0; }
   .ctl::before { display: block; }
   .ctl li, .ctl li:first-child, .ctl li:last-child { padding: 12px 0 0; align-items: center; text-align: center; white-space: nowrap; }
