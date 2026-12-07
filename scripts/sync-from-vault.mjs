@@ -13,18 +13,28 @@ import { fileURLToPath } from 'node:url';
 import { figHtml } from '../src/lib/figs.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// 게시 입력 폴더 — 2026-12-07 볼트 `원천/ohs/Notion/오현석/` → `_커리어/나/포폴/`(원천은 고치지 않는 증빙 스냅샷)
 const VAULT = process.env.VAULT_DIR
-  ?? path.resolve(process.env.HOME, 'Documents/Obsidian/원천/ohs/Notion/오현석');
+  ?? path.resolve(process.env.HOME, 'Documents/Obsidian/_커리어/나/포폴');
 
 const OUT_PROJECTS = path.join(ROOT, 'src/content/projects');
 const OUT_CAPS = path.join(ROOT, 'src/content/capabilities');
 const OUT_DATA = path.join(ROOT, 'src/data');
-// 볼트 루트 — 웹_단계.md 의 `원천`(지원서 원고) 경로가 여기 기준이다
-const VAULT_ROOT = process.env.VAULT_ROOT ?? path.resolve(VAULT, '../../..');
+// 볼트 루트 — 웹_단계.md 의 `원천`(지원서 원고) 경로가 여기 기준이다.
+// 폴더 깊이(`../../..`)에 기대지 않고 위로 올라가며 `.obsidian/`이 있는 곳을 찾는다 — 게시 입력을 옮기면
+// 깊이 계산이 엉뚱한 곳(옛 판은 `원천/`)을 가리켰다(12-07 Codex 감사).
+const findVaultRoot = (from) => {
+  for (let d = from; ; d = path.dirname(d)) {
+    if (existsSync(path.join(d, '.obsidian'))) return d;
+    if (path.dirname(d) === d) return null;
+  }
+};
 
 const die = (msg) => { console.error(`\n✗ ${msg}\n`); process.exit(1); };
 
 if (!existsSync(VAULT)) die(`볼트를 찾을 수 없습니다: ${VAULT}\n  VAULT_DIR 환경변수로 경로를 지정하세요.`);
+const VAULT_ROOT = process.env.VAULT_ROOT ?? findVaultRoot(VAULT);
+if (!VAULT_ROOT) die(`볼트 루트(.obsidian/)를 찾을 수 없습니다: ${VAULT}\n  VAULT_ROOT 환경변수로 지정하세요.`);
 
 /** frontmatter 원문과 본문을 분리 */
 function split(raw) {
