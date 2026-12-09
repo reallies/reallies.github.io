@@ -5,7 +5,6 @@ import { getCollection } from 'astro:content';
 import MediaBlock from '../../components/MediaBlock.astro';
 import { figHtml } from '../../lib/figs.js';
 import { nb } from '../../lib/nb.js';
-import QRCode from 'qrcode';
 
 /* 단계별 대표 사례 — 경로는 단계 이름으로 낸다(프로젝트 이름이 아니다 · 04 §3-B).
    제목(한 줄 결론)·상황·한 일·결과 문장은 볼트 원고 그대로(sync · 12-01 개편 두괄식) · 그림 값은 웹_단계.md 사실 줄
@@ -24,20 +23,13 @@ const no = (n) => String(n).padStart(2, '0');
 const fig = c.fig;
 // 결론 칸의 **강조**는 제목에선 뺀다(제목 전체가 굵다) · 쉼표 뒤에서만 줄을 나눌 수 있게 끊는다
 const plain = (t) => t.replaceAll('**', '');
-// 인쇄본(PDF) 전용 — 종이로 읽는 사람이 그림·화면을 웹에서 보게 한다(👤 10-13)
-const webUrl = new URL(`${base}/cases/${c.path}`, Astro.site).href;
-const qr = await QRCode.toString(webUrl, { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
+// 사례 쪽 인쇄 QR은 뺐다 — QR은 PDF 첫 쪽(홈 머리)에만(👤 12-09 「QR코드는 첫장만」 · 옛 판 10-13)
 const pd = row ? (await getCollection('projects')).find((p) => p.data.slug === row.slug)?.data : undefined;
 ---
 <Base title={`${c.stageName} · ${c.pj}`} description={`${plain(c.title)} ${plain(c.steps[0].paras[0])}`}>
   <div class="wrap">
     <section style="padding-top:48px">
       <a class="back" href={`${base}/#overview`}>← 전체 프로젝트</a>
-
-      <aside class="qr-print" aria-hidden="true">
-        <Fragment set:html={qr} />
-        <p>웹에서 그림·화면 보기<br /><span class="mono">{webUrl.replace(/^https?:\/\//, '')}</span></p>
-      </aside>
 
       <header class="case-head">
         <p class="stage"><span class="mono">Step {no(c.stage)}</span><span>{c.stageName}</span></p>

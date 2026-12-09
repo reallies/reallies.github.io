@@ -768,7 +768,7 @@
 @media (max-width: 800px) { .prose .pfig .ctl li { padding: 0 0 14px 20px; } .prose .pfig .ctl li:last-child { padding-bottom: 0; } }
 @media print { .pfig .gal { display: none; } }
 
-/* 사례 쪽 웹 QR — 인쇄본에만(👤 10-13 · scripts/pdf.mjs 가 사례 3쪽을 PDF에 넣는다) */
+/* 웹 QR — 인쇄본 첫 쪽(홈 머리 .qr-home)에만(👤 10-13 · 12-09 사례 쪽 QR 뺌) */
 .qr-print { display: none; }
 @media print {
   .qr-print { display: flex; align-items: center; gap: 10px; float: right; margin: 0 0 8px 16px; }
@@ -837,18 +837,7 @@
   .cgroup li { padding: 8px 0; }
 }
 
-/* 사례 쪽 인쇄 QR — 머리 오른쪽 구석으로(👤 10-13 「QR은 우측 구석이 디자인상 낫다」). 제목·칩이 QR 옆에서 접히지 않게 흐름에서 뺀다 */
-@media print {
-  .wrap > section:has(> .case-head) { position: relative; }
-  .wrap > section > .qr-print:not(.qr-home) {
-    position: absolute; top: 0; right: 0; float: none; margin: 0;
-    flex-direction: column; align-items: flex-end; gap: 4px; text-align: right;
-  }
-  .wrap > section > .qr-print:not(.qr-home) svg { width: 56px; height: 56px; }
-  .wrap > section > .qr-print:not(.qr-home) p { font-size: 6.5pt; color: var(--muted); }
-  .wrap > section > .qr-print:not(.qr-home) .mono { font-size: 6pt; }
-  .case-head { padding-right: 150px; }
-}
+/* 사례 쪽 인쇄 QR은 12-09에 뺐다(👤 「QR코드는 첫장만」) — QR은 홈 머리 .qr-home 하나 · 제목 옆 QR 자리(padding-right 150px)도 같이 뺌 */
 
 /* ---------- 서비스 분석 전체 기록 — 글과 표를 상단바와 같은 폭에 맞춘다 ---------- */
 .analysis .case-head { margin-bottom: 0; }
