@@ -1,0 +1,146 @@
+---
+import Base from '../../layouts/Base.astro';
+import profile from '../../data/profile.json';
+import office from '../../data/office.json';
+import { figHtml } from '../../lib/figs.js';
+import { nb, nameCase } from '../../lib/nb.js';
+import QRCode from 'qrcode';
+
+/* 사무판 — 사무 · 기획 직무용 숨은 페이지(2026-12-08 👤 「너무 서비스 기획자용」 · 볼트 백로그 S-10).
+   홈에서 링크하지 않고 검색에서 뺀다(Base office → noindex · astro.config 사이트맵 제외). 지원서 URL 칸 · 첨부용
+   문장은 볼트 원고(웹_사무_원고.md) 글자 그대로 · 라벨 · 그림 값은 웹_사무_구성.md(sync → src/data/office.json)
+   인쇄본(scripts/pdf.mjs → hyunseok-oh-portfolio-office.pdf) = 1쪽 요약 → 사례 한 쪽씩 → 이력 · 자격 · 학력 한 쪽 */
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const no = (n) => String(n).padStart(2, '0');
+const plain = (t) => t.replaceAll('**', '');
+const pageUrl = new URL(`${base}/office/`, Astro.site).href;
+const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrectionLevel: 'M' });
+---
+<Base office title="사무 · 기획 포트폴리오" description={plain(office.summary)}>
+  <div class="wrap home office">
+
+    <header class="hero">
+      <div class="hero-main">
+        <p class="hero-role">{office.role}</p>
+        <h1>{profile.name}</h1>
+        <p class="latin" lang="en">{nameCase(profile.name_latin)}</p>
+        <p class="thesis">{plain(office.summary)}</p>
+        <div class="hero-cta">
+          <a class="btn" href="#cases">사례 보기</a>
+          <a class="btn" href={`${base}/hyunseok-oh-portfolio-office.pdf`} download="오현석_포트폴리오_사무기획.pdf">포트폴리오 PDF</a>
+        </div>
+        <p class="contact-print">
+          <a href="#" data-mail data-mail-text></a>
+          <span>·</span>
+          <a href={profile.github}>{profile.github.replace('https://', '')}</a>
+        </p>
+        <aside class="qr-print qr-home" aria-hidden="true">
+          <Fragment set:html={qr} />
+          <p>웹에서 보기<br /><span class="mono">{pageUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span></p>
+        </aside>
+      </div>
+      <dl class="facts">
+        {office.facts.map((f) => (
+          <div><dt>{f.k}</dt><dd set:html={nb(f.v)} /></div>
+        ))}
+      </dl>
+    </header>
+
+    {/* 강점 셋 = 사례 셋의 한 줄 요약 — 카드에서 그 사례로 내려간다 */}
+    <section class="ostr" aria-label="강점 세 가지">
+      {office.cases.map((c) => (
+        <a class="ocard" href={`#case-${c.no}`}>
+          <span class="olabel"><span class="mono">{no(c.no)}</span>{c.label}</span>
+          <b>{c.strength.title}</b>
+          <span class="obody" set:html={nb(c.strength.body)} />
+        </a>
+      ))}
+    </section>
+
+    <div id="cases">
+      {office.cases.map((c) => (
+        <section class="ocase" id={`case-${c.no}`}>
+          <header class="case-head">
+            <p class="stage"><span class="mono">{no(c.no)}</span><span>{c.label}</span></p>
+            <h2 class="otitle">{plain(c.title).split(/(?<=,) /).map((x, i) => <>{i > 0 && ' '}<span class="seg">{x}</span></>)}</h2>
+            <p class="chips">{c.meta.split(' · ').map((m) => <span>{m}</span>)}</p>
+          </header>
+          <Fragment set:html={figHtml(c.fig, base, 'cfig')} />
+          <div class="csteps">
+            {c.steps.map((s, k) => (
+              <section class="cstep">
+                <h3><span class="mono">{no(k + 1)}</span>{s.label}</h3>
+                <div>{s.paras.map((p) => <p set:html={nb(p)} />)}</div>
+              </section>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <section class="olast">
+      <div class="shead"><h2>이력</h2></div>
+      <div class="hist">
+        {office.history.map((h) => (
+          <div class="hrow">
+            <span class="when mono">{h.when}</span>
+            <span><span class="what">{h.what}</span><span class="osub">{h.sub}</span></span>
+            <span class="role">{h.role}</span>
+          </div>
+        ))}
+      </div>
+      <div class="creds">
+        <div class="cgroup">
+          <h3>자격 · 어학</h3>
+          <ul>
+            {profile.certs.map((c) => (
+              <li><div><b>{c.name}</b><span class="sub">{c.sub}</span></div><span class="date mono">{c.date}</span></li>
+            ))}
+          </ul>
+        </div>
+        <div class="cgroup">
+          <h3>학력 · 교육</h3>
+          <ul>
+            {profile.education.map((e) => (
+              <li><div><b>{e.name}</b><span class="sub">{e.sub}</span></div><span class="date mono">{e.date}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</Base>
+
+<style>
+  /* 강점 카드 셋 — 첫 쪽(인쇄 1쪽)에서 세 줄로 사례 셋을 요약 */
+  .ostr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 48px 0 0; padding: 0; }
+  .ocard { display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 20px; border: 1px solid var(--hairline); border-top: 2px solid var(--ink); color: inherit; text-decoration: none; background: var(--surface); }
+  .ocard:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .olabel { font-size: 12.5px; font-weight: 650; color: var(--accent); display: flex; gap: 6px; }
+  .ocard b { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
+  .obody { font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+  #cases { margin-top: 72px; }
+  .ocase { padding-top: 56px; scroll-margin-top: 64px; }
+  .ocase:first-child { padding-top: 0; }
+  .otitle { font-size: clamp(22px, 3vw, 28px); line-height: 1.38; letter-spacing: -0.03em; font-weight: 700; margin: 0; text-wrap: balance; }
+  .cstep h3 { margin: 0; font-size: 16px; font-weight: 680; display: flex; gap: 8px; align-items: baseline; }
+  .olast { padding-top: 72px; }
+  .olast .creds { margin-top: 40px; }
+  .osub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  @media (max-width: 760px) {
+    .ostr { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .ostr { margin-top: 16mm; gap: 6mm; grid-template-columns: 1fr; }
+    .ocard { padding: 6mm 6mm 6.5mm; break-inside: avoid; display: grid; grid-template-columns: 38mm 1fr; column-gap: 6mm; row-gap: 2mm; align-items: baseline; }
+    .ocard .olabel { grid-row: span 2; font-size: 9pt; }
+    .ocard b { font-size: 13pt; }
+    .obody { font-size: 10pt; line-height: 1.6; }
+    #cases { margin-top: 0; }
+    .ocase, .olast { break-before: page; page-break-before: always; padding-top: 0; }
+    .otitle { font-size: 15pt; }
+    .olast .creds { margin-top: 10mm; }
+    .osub { font-size: 8pt; }
+  }
+</style>

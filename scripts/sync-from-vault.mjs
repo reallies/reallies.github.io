@@ -326,9 +326,49 @@ async function syncStages() {
   return data;
 }
 
+/**
+ * 사무판(숨은 페이지 /office + PDF · 2026-12-08 👤 「너무 서비스 기획자용」 · 볼트 백로그 S-10).
+ * 웹_단계.md와 같은 방식 — 구성(라벨 · 사실 줄 · 그림 값)은 `웹_사무_구성.md`, 문장은 그 `원천` 원고의 본문 마커에서 글자 그대로.
+ * 칸 = 요약 · 강점N · 강점N_근거 · 사례N_결론/상황/한일/결과 (N = cases[].no)
+ */
+async function syncOffice(profile) {
+  const file = path.join(VAULT, '웹_사무_구성.md');
+  if (!existsSync(file)) die(`웹_사무_구성.md 가 없습니다: ${file}`);
+  const { default: yaml } = await import('js-yaml');
+  const cfg = yaml.load(split(await readFile(file, 'utf8')).fm);
+  const src = cfg.원천.map((r) => path.join(VAULT_ROOT, r)).find((f) => existsSync(f));
+  if (!src) die(`사무판 원고를 찾을 수 없습니다:\n  ${cfg.원천.join('\n  ')}`);
+  const raw = await readFile(src, 'utf8');
+  const slots = {};
+  for (const m of raw.matchAll(/<!-- 본문:시작 칸=(\S+)[^>]*-->\r?\n([\s\S]*?)\r?\n?<!-- 본문:끝 -->/g)) slots[m[1]] = m[2].trim();
+  const need = (k) => slots[k] || die(`사무판 원고에 「${k}」 칸이 비어 있습니다: ${src}`);
+  const paras = (k) => need(k).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const one = (k) => { const t = need(k); if (/\n/.test(t)) die(`사무판 「${k}」 칸은 한 줄이어야 합니다`); return t; };
+
+  const facts = (cfg.facts_keys ?? []).map((k) => profile.facts.find((f) => f.k === k) ?? die(`웹_프로필.md facts에 「${k}」가 없습니다`));
+  facts.push({ k: '자격 · 어학', v: profile.certs.map((c) => c.name).join(' · ') });
+  const cases = cfg.cases.map((c) => ({
+    ...c,
+    strength: { title: one(`강점${c.no}`), body: need(`강점${c.no}_근거`) },
+    title: one(`${c.prefix}_결론`),
+    steps: [['상황', '상황'], ['한일', '한 일'], ['결과', '결과']].map(([k, label]) => ({ label, paras: paras(`${c.prefix}_${k}`) })),
+  }));
+  const data = { role: cfg.role, summary: one('요약'), facts, cases, history: cfg.history ?? [], source: path.relative(VAULT_ROOT, src) };
+
+  // 공개 지면 금지 문자 — 단계 화면(syncStages)과 같은 목록
+  const text = JSON.stringify(data);
+  const ban = { 'em dash': '—', 'en dash': '–', '등급 표기': /\[T[123]/, '근거 표기': '근거:', '내부 코드명 404': /(?<![\d.+-])404(?!\d)/ };
+  for (const [name, pat] of Object.entries(ban)) {
+    if (typeof pat === 'string' ? text.includes(pat) : pat.test(text)) die(`사무판에 공개 금지 표기(${name})가 있습니다`);
+  }
+  await writeFile(path.join(OUT_DATA, 'office.json'), JSON.stringify(data, null, 2));
+  return data;
+}
+
 await mkdir(OUT_DATA, { recursive: true });
 await writeFile(path.join(OUT_DATA, 'editorial.json'), await readFile(path.join(VAULT, '웹_편집.json'), 'utf8'));
 const profile = await syncProfile();
+const office = await syncOffice(profile);
 const st = await syncStages();
 const figs = await syncFigs(st);
 const p = await syncProjects(figs);
@@ -336,6 +376,7 @@ const c = await syncCapabilities();
 
 console.log(`✓ 볼트 동기화 완료  프로필 1 · 프로젝트 ${p} · 역량 ${c} · 단계 사례 ${st.cases.length} · 본문 그림 ${Object.values(figs).flat().length}`);
 console.log(`  단계 원천: ${st.source}`);
+console.log(`  사무판(/office): 사례 ${office.cases.length} · 원천 ${office.source}`);
 console.log(`  출처: ${VAULT}`);
 const missingProjects = st.rows.filter((r) => !existsSync(path.join(OUT_PROJECTS, `${r.slug}.md`)));
 if (missingProjects.length) die(`단계 표에서 연결할 프로젝트가 없습니다: ${missingProjects.map((r) => r.slug).join(', ')}`);

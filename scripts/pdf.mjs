@@ -98,6 +98,26 @@ for (const slug of ANALYSES) {
     if (TO_DIST) await copyFile(analysisOut, path.join(DIST, name));
   }
 }
+// 사무판(/office · 12-08) — 숨은 페이지 한 장을 그대로 인쇄한다(쪽 나눔은 페이지 인쇄 CSS) · 5쪽 넘으면 멈춘다
+const OFFICE_OUT = path.join(ROOT, 'public/hyunseok-oh-portfolio-office.pdf');
+const OFFICE_MAX = 5;
+{
+  const tmp = `${TMP}.office`;
+  const code = await print('/office/', tmp);
+  if (code !== 0) { server.close(); die(`Chrome이 ${code} 로 끝났습니다 (/office/).`); }
+  const src = await PDFDocument.load(await readFile(tmp));
+  await rm(tmp);
+  const n = src.getPageCount();
+  if (n > OFFICE_MAX) { await writeFile(`${OFFICE_OUT}.over.pdf`, await src.save()); server.close(); die(`사무판 PDF가 ${n}쪽입니다(최대 ${OFFICE_MAX}쪽). 사례 한 쪽이 넘쳤는지 보세요 — 넘친 판: public/${path.basename(OFFICE_OUT)}.over.pdf`); }
+  await rm(`${OFFICE_OUT}.over.pdf`, { force: true });
+  const od = await PDFDocument.create();
+  (await od.copyPages(src, src.getPageIndices())).forEach((pg) => od.addPage(pg));
+  od.setTitle('오현석 포트폴리오 — 사무 · 기획');
+  await writeFile(OFFICE_OUT, await od.save());
+  const { size: osz } = await stat(OFFICE_OUT);
+  console.log(`✓ 사무판 PDF  ${path.relative(ROOT, OFFICE_OUT)}  ${Math.round(osz / 1024)}KB · ${n}쪽`);
+  if (TO_DIST) await copyFile(OFFICE_OUT, path.join(DIST, path.basename(OFFICE_OUT)));
+}
 server.close();
 const [home, ...cases] = parts;
 const doc = await PDFDocument.create();

@@ -14,6 +14,7 @@ export default defineConfig({
   integrations: [
     // sitemap.xml + sitemap-index.xml 자동 생성.
     // 검색엔진과 AI 검색(GEO) 모두 색인 진입점으로 사용한다.
-    sitemap({ changefreq: 'monthly', lastmod: new Date() }),
+    // 사무판(/office)은 숨은 페이지라 사이트맵에서 뺀다(12-08 · 페이지에도 noindex)
+    sitemap({ changefreq: 'monthly', lastmod: new Date(), filter: (page) => !/\/office\/?$/.test(new URL(page).pathname) }),
   ],
 });
