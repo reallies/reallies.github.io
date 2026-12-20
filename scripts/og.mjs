@@ -29,13 +29,21 @@ const fill = {
   facts: profile.facts.map((f) => `<div class="fact"><div class="k">${esc(f.k)}</div><div class="v">${esc(f.v)}</div></div>`).join(''),
   spark: `${pct[0]} → ${pct[1]}`, sparkLabel: `CheckMate ${label}`,
 };
-let html = await readFile(path.join(ROOT, 'scripts/og-template.html'), 'utf8');
-html = html.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in fill ? (k === 'facts' ? fill[k] : esc(fill[k])) : die(`템플릿 자리 {{${k}}} 를 채울 값이 없습니다.`)));
+const tpl = await readFile(path.join(ROOT, 'scripts/og-template.html'), 'utf8');
+async function shoot(file, fill, tweak = (h) => h) {
+const html = tweak(tpl).replace(/\{\{(\w+)\}\}/g, (_, k) => (k in fill ? (k === 'facts' ? fill[k] : esc(fill[k])) : die(`템플릿 자리 {{${k}}} 를 채울 값이 없습니다.`)));
 const tmp = path.join(ROOT, 'scripts/.og.tmp.html');
 await writeFile(tmp, html);
 const code = await new Promise((r) => spawn(CHROME, ['--headless', '--disable-gpu', '--hide-scrollbars', '--window-size=1200,630',
-  `--screenshot=${path.join(ROOT, 'public/og.png')}`, '--run-all-compositor-stages-before-draw', '--virtual-time-budget=4000', tmp],
+  `--screenshot=${path.join(ROOT, 'public', file)}`, '--run-all-compositor-stages-before-draw', '--virtual-time-budget=4000', tmp],
   { stdio: 'ignore' }).on('exit', r));
 await rm(tmp, { force: true });
 if (code !== 0) die(`Chrome 스크린샷 실패 (exit ${code})`);
-console.log(`✓ og.png 생성  ${fill.thesis.slice(0, 24)}… · ${fill.spark} ${fill.sparkLabel}`);
+}
+await shoot('og.png', fill);
+// 사무판(/office) 카드 — 직무 이름 · 지표 대신 할 수 있는 일 네 가지(12-21)
+const office = JSON.parse(await readFile(path.join(ROOT, 'src/data/office.json'), 'utf8'));
+await shoot('og-office.png', { ...fill, eyebrow: 'PORTFOLIO', thesis: '',
+  facts: office.cases.map((c) => `<div class="fact"><div class="v" style="font-size:30px">${esc(c.title)}</div></div>`).join('') },
+  (h) => h.replace(/<div class="spark">[\s\S]*?<\/svg>[\s\S]*?<\/div>\s*<\/div>/, ''));
+console.log(`✓ og.png · og-office.png 생성  ${fill.spark} ${fill.sparkLabel}`);

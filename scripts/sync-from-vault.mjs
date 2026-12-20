@@ -342,18 +342,18 @@ async function syncOffice(profile) {
   const slots = {};
   for (const m of raw.matchAll(/<!-- 본문:시작 칸=(\S+)[^>]*-->\r?\n([\s\S]*?)\r?\n?<!-- 본문:끝 -->/g)) slots[m[1]] = m[2].trim();
   const need = (k) => slots[k] || die(`사무판 원고에 「${k}」 칸이 비어 있습니다: ${src}`);
-  const paras = (k) => need(k).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const paras = (k) => need(k).split(/\n+/).map((x) => x.trim()).filter(Boolean);
   const one = (k) => { const t = need(k); if (/\n/.test(t)) die(`사무판 「${k}」 칸은 한 줄이어야 합니다`); return t; };
 
   const facts = (cfg.facts_keys ?? []).map((k) => profile.facts.find((f) => f.k === k) ?? die(`웹_프로필.md facts에 「${k}」가 없습니다`));
   facts.push({ k: '자격 · 어학', v: profile.certs.map((c) => c.name).join(' · ') });
   const cases = cfg.cases.map((c) => ({
     ...c,
-    strength: { title: one(`강점${c.no}`), body: need(`강점${c.no}_근거`) },
-    title: one(`${c.prefix}_결론`),
-    steps: [['상황', '상황'], ['한일', '한 일'], ['결과', '결과']].map(([k, label]) => ({ label, paras: paras(`${c.prefix}_${k}`) })),
+    title: one(`능력${c.no}`),
+    lead: one(`능력${c.no}_한줄`),
+    steps: [['필요', '필요했던 이유'], ['한일', '한 일'], ['결과', '결과']].map(([k, label]) => ({ label, paras: paras(`능력${c.no}_${k}`) })),
   }));
-  const data = { role: cfg.role, summary: one('요약'), facts, cases, history: cfg.history ?? [], source: path.relative(VAULT_ROOT, src) };
+  const data = { role: cfg.role, summary: cases.map((c) => c.title).join(' · '), facts, cases, history: cfg.history ?? [], source: path.relative(VAULT_ROOT, src) };
 
   // 공개 지면 금지 문자 — 단계 화면(syncStages)과 같은 목록
   const text = JSON.stringify(data);

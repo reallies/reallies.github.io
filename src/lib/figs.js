@@ -37,7 +37,7 @@ const titled = (x, html) => {
   return t ? `<div class="fpart"><p class="btitle">${esc(t)}</p>${html(r)}</div>` : html(r);
 };
 const scopeRow = (xs) => `<div class="cscope">${xs.map((x) =>
-  `<div class="${cls('sc', { out: x.out, cut: x.cut })}"><b>${esc(x.b)}</b>${x.s.map((t) => `<span>${nb(t)}</span>`).join('')}</div>`).join('')}</div>`;
+  `<div class="${cls('sc', { out: x.out, cut: x.cut })}"><b>${esc(x.b)}</b>${(x.s ?? []).map((t) => `<span>${nb(t)}</span>`).join('')}</div>`).join('')}</div>`;
 const scope = (x) => titled(x, scopeRow);
 
 /* 타임라인 — 칸마다 점이 글 가운데 위에 · 선은 첫 점~마지막 점(양 끝은 반 칸씩 안으로) */

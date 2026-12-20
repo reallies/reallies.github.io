@@ -9,7 +9,7 @@ import QRCode from 'qrcode';
 /* 사무판 — 사무 · 기획 직무용 숨은 페이지(2026-12-08 👤 「너무 서비스 기획자용」 · 볼트 백로그 S-10).
    홈에서 링크하지 않고 검색에서 뺀다(Base office → noindex · astro.config 사이트맵 제외). 지원서 URL 칸 · 첨부용
    문장은 볼트 원고(웹_사무_원고.md) 글자 그대로 · 라벨 · 그림 값은 웹_사무_구성.md(sync → src/data/office.json)
-   인쇄본(scripts/pdf.mjs → hyunseok-oh-portfolio-office.pdf) = 1쪽 요약 → 사례 한 쪽씩 → 이력 · 자격 · 학력 한 쪽 */
+   인쇄본(scripts/pdf.mjs → hyunseok-oh-portfolio-office.pdf) = 1쪽 할 수 있는 일 → 일마다 한 쪽씩 → 이력 · 자격 · 학력 한 쪽 */
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const no = (n) => String(n).padStart(2, '0');
 const plain = (t) => t.replaceAll('**', '');
@@ -24,9 +24,8 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
         {office.role && <p class="hero-role">{office.role}</p>}
         <h1>{profile.name}</h1>
         <p class="latin" lang="en">{nameCase(profile.name_latin)}</p>
-        <p class="thesis">{plain(office.summary)}</p>
         <div class="hero-cta">
-          <a class="btn" href="#cases">사례 보기</a>
+          <a class="btn" href="#cases">한 일 보기</a>
           <a class="btn" href={`${base}/hyunseok-oh-portfolio-office.pdf`} download="오현석_Portfolio.pdf">포트폴리오 PDF</a>
         </div>
         <p class="contact-print">
@@ -46,13 +45,14 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
       </dl>
     </header>
 
-    {/* 강점 셋 = 사례 셋의 한 줄 요약 — 카드에서 그 사례로 내려간다 */}
-    <section class="ostr" aria-label="강점 세 가지">
+    {/* 첫 화면 = 할 수 있는 일 네 가지 + 해 본 증거 한 줄(12-21 · 처음 읽는 사람이 바로 알게) — 카드에서 그 일로 내려간다 */}
+    <section class="ostr" aria-label="할 수 있는 일">
+      <h2 class="ohead">할 수 있는 일</h2>
       {office.cases.map((c) => (
         <a class="ocard" href={`#case-${c.no}`}>
-          <span class="olabel"><span class="mono">{no(c.no)}</span>{c.label}</span>
-          <b>{c.strength.title}</b>
-          <span class="obody" set:html={nb(c.strength.body)} />
+          <span class="olabel mono">{no(c.no)}</span>
+          <b>{c.title}</b>
+          <span class="obody" set:html={nb(c.lead)} />
         </a>
       ))}
     </section>
@@ -61,15 +61,16 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
       {office.cases.map((c) => (
         <section class="ocase" id={`case-${c.no}`}>
           <header class="case-head">
-            <p class="stage"><span class="mono">{no(c.no)}</span><span>{c.label}</span></p>
-            <h2 class="otitle">{plain(c.title).split(/(?<=,) /).map((x, i) => <>{i > 0 && ' '}<span class="seg">{x}</span></>)}</h2>
+            <p class="stage"><span class="mono">{no(c.no)}</span></p>
+            <h2 class="otitle">{c.title}</h2>
+            <p class="olead" set:html={nb(c.lead)} />
             <p class="chips">{c.meta.split(' · ').map((m) => <span>{m}</span>)}</p>
           </header>
           <Fragment set:html={figHtml(c.fig, base, 'cfig')} />
           <div class="csteps">
-            {c.steps.map((s, k) => (
+            {c.steps.map((s) => (
               <section class="cstep">
-                <h3><span class="mono">{no(k + 1)}</span>{s.label}</h3>
+                <h3>{s.label}</h3>
                 <div>{s.paras.map((p) => <p set:html={nb(p)} />)}</div>
               </section>
             ))}
@@ -113,8 +114,10 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
 </Base>
 
 <style>
-  /* 강점 카드 셋 — 첫 쪽(인쇄 1쪽)에서 세 줄로 사례 셋을 요약 */
-  .ostr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 48px 0 0; padding: 0; }
+  /* 할 수 있는 일 네 칸 — 첫 쪽(인쇄 1쪽) */
+  .ohead { grid-column: 1 / -1; margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .olead { margin: 10px 0 0; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
+  .ostr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 48px 0 0; padding: 0; }
   .ocard { display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 20px; border: 1px solid var(--hairline); border-top: 2px solid var(--ink); color: inherit; text-decoration: none; background: var(--surface); }
   .ocard:hover b { text-decoration: underline; text-underline-offset: 3px; }
   .olabel { font-size: 12.5px; font-weight: 650; color: var(--accent); display: flex; gap: 6px; }
@@ -133,13 +136,28 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
   }
   @media print {
     .ostr { margin-top: 16mm; gap: 6mm; grid-template-columns: 1fr; }
-    .ocard { padding: 6mm 6mm 6.5mm; break-inside: avoid; display: grid; grid-template-columns: 38mm 1fr; column-gap: 6mm; row-gap: 2mm; align-items: baseline; }
+    .ocard { padding: 8mm 7mm; break-inside: avoid; display: grid; grid-template-columns: 14mm 1fr; column-gap: 6mm; row-gap: 2mm; align-items: baseline; }
     .ocard .olabel { grid-row: span 2; font-size: 9pt; }
-    .ocard b { font-size: 13pt; }
-    .obody { font-size: 10pt; line-height: 1.6; }
+    .ocard b { font-size: 15.5pt; }
+    .obody { font-size: 11.5pt; line-height: 1.6; }
     #cases { margin-top: 0; }
     .ocase, .olast { break-before: page; page-break-before: always; padding-top: 0; }
-    .otitle { font-size: 15pt; }
+    .ohead { font-size: 14pt; }
+    /* 글이 짧아진 만큼 크게(12-21) — 일 하나 = A4 한 쪽 */
+    .ocase .cstep { display: grid; grid-template-columns: 34mm 1fr; gap: 0; padding: 6mm 0; }
+    .ocase .cstep h3 { font-size: 12pt; line-height: 1.6; }
+    .ocase .cstep > div { margin-left: 0; }
+    .ocase .cstep p { font-size: 12pt; line-height: 1.6; }
+    .ocase .cstep p + p { margin-top: 2mm; }
+    .ocase .chips span { font-size: 9pt; }
+    .ocase :global(.btitle) { font-size: 11pt; margin-bottom: 2.5mm; }
+    .ocase :global(.cscope .sc) { padding: 4mm; }
+    .ocase :global(.cscope .sc b) { font-size: 11.5pt; }
+    .ocase :global(.cscope .sc span) { font-size: 10.5pt; line-height: 1.5; }
+    .ocase :global(.cbars .bl), .ocase :global(.cbars .brow) { font-size: 10.5pt; }
+    .ocase :global(.cfig) { margin-bottom: 6mm; gap: 7mm; }
+    .otitle { font-size: 20pt; }
+    .olead { font-size: 13pt; margin-top: 2mm; }
     .olast .creds { margin-top: 10mm; }
     .osub { font-size: 8pt; }
   }

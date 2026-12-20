@@ -98,9 +98,9 @@ for (const slug of ANALYSES) {
     if (TO_DIST) await copyFile(analysisOut, path.join(DIST, name));
   }
 }
-// 사무판(/office · 12-08) — 숨은 페이지 한 장을 그대로 인쇄한다(쪽 나눔은 페이지 인쇄 CSS) · 5쪽 넘으면 멈춘다
+// 사무판(/office · 12-08) — 숨은 페이지 한 장을 그대로 인쇄한다(쪽 나눔은 페이지 인쇄 CSS) · 6쪽 넘으면 멈춘다(12-21 일 넷)
 const OFFICE_OUT = path.join(ROOT, 'public/hyunseok-oh-portfolio-office.pdf');
-const OFFICE_MAX = 5;
+const OFFICE_MAX = 6;
 {
   const tmp = `${TMP}.office`;
   const code = await print('/office/', tmp);
