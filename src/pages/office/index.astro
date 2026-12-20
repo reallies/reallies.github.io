@@ -16,7 +16,7 @@ const plain = (t) => t.replaceAll('**', '');
 const pageUrl = new URL(`${base}/office/`, Astro.site).href;
 const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrectionLevel: 'M' });
 ---
-<Base office title="사무 · 기획 포트폴리오" description={plain(office.summary)}>
+<Base office title="Portfolio" description={plain(office.summary)}>
   <div class="wrap home office">
 
     <header class="hero">

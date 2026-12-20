@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 interface Props { title?: string; description?: string; jsonld?: unknown[]; heroPdf?: boolean; office?: boolean }
 const { title, description, jsonld = [], heroPdf = false, office = false } = Astro.props;
 const pdfHref = office ? 'hyunseok-oh-portfolio-office.pdf' : 'hyunseok-oh-portfolio.pdf';
-const pdfName = office ? '오현석_포트폴리오_사무기획.pdf' : '오현석_포트폴리오.pdf';
+const pdfName = office ? '오현석_Portfolio.pdf' : '오현석_포트폴리오.pdf';
 
 const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | ${profile.thesis}`;
 const desc = description ?? profile.thesis;

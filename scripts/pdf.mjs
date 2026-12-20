@@ -112,7 +112,7 @@ const OFFICE_MAX = 5;
   await rm(`${OFFICE_OUT}.over.pdf`, { force: true });
   const od = await PDFDocument.create();
   (await od.copyPages(src, src.getPageIndices())).forEach((pg) => od.addPage(pg));
-  od.setTitle('오현석 포트폴리오 — 사무 · 기획');
+  od.setTitle('Portfolio | 오현석');
   await writeFile(OFFICE_OUT, await od.save());
   const { size: osz } = await stat(OFFICE_OUT);
   console.log(`✓ 사무판 PDF  ${path.relative(ROOT, OFFICE_OUT)}  ${Math.round(osz / 1024)}KB · ${n}쪽`);
