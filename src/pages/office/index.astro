@@ -21,7 +21,7 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
 
     <header class="hero">
       <div class="hero-main">
-        <p class="hero-role">{office.role}</p>
+        {office.role && <p class="hero-role">{office.role}</p>}
         <h1>{profile.name}</h1>
         <p class="latin" lang="en">{nameCase(profile.name_latin)}</p>
         <p class="thesis">{plain(office.summary)}</p>
