@@ -41,7 +41,7 @@ await rm(tmp, { force: true });
 if (code !== 0) die(`Chrome 스크린샷 실패 (exit ${code})`);
 }
 await shoot('og.png', fill);
-// 사무판(/office) 카드 — 직무 이름 · 지표 대신 할 수 있는 일 네 가지(12-21)
+// 사무판(/office) 카드 — 직무 이름 · 지표 대신 일 카드 제목(12-21)
 const office = JSON.parse(await readFile(path.join(ROOT, 'src/data/office.json'), 'utf8'));
 await shoot('og-office.png', { ...fill, eyebrow: 'PORTFOLIO', thesis: '',
   facts: office.cases.map((c) => `<div class="fact"><div class="v" style="font-size:30px">${esc(c.title)}</div></div>`).join('') },

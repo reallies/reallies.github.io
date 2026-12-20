@@ -26,14 +26,15 @@ const plain = (t) => t.replaceAll('**', '');
 // 사례 쪽 인쇄 QR은 뺐다 — QR은 PDF 첫 쪽(홈 머리)에만(👤 12-09 「QR코드는 첫장만」 · 옛 판 10-13)
 const pd = row ? (await getCollection('projects')).find((p) => p.data.slug === row.slug)?.data : undefined;
 ---
-<Base title={`${c.stageName} · ${c.pj}`} description={`${plain(c.title)} ${plain(c.steps[0].paras[0])}`}>
+<Base title={`${plain(c.title)} · ${c.pj}`} description={plain(c.lead)}>
   <div class="wrap">
     <section style="padding-top:48px">
       <a class="back" href={`${base}/#overview`}>← 전체 프로젝트</a>
 
       <header class="case-head">
-        <p class="stage"><span class="mono">Step {no(c.stage)}</span><span>{c.stageName}</span></p>
+        <p class="stage"><span class="mono">{no(c.no)}</span></p>
         <h1>{plain(c.title).split(/(?<=,) /).map((x, i) => <>{i > 0 && ' '}<span class="seg">{x}</span></>)}</h1>
+        <p class="clead" set:html={nb(c.lead)} />
         <p class="chips">{c.meta.split(' · ').map((m) => <span>{m}</span>)}</p>
       </header>
 
@@ -43,9 +44,9 @@ const pd = row ? (await getCollection('projects')).find((p) => p.data.slug === r
 
       {row && <p class="case-detail-link"><a href={`${base}/projects/${row.slug}`}>역할·구현 상세 보기 →</a></p>}
       <div class="csteps">
-        {c.steps.map((s, k) => (
+        {c.steps.map((s) => (
           <section class="cstep">
-            <h2><span class="mono">{no(k + 1)}</span>{s.label}</h2>
+            <h2>{s.label}</h2>
             <div>{s.paras.map((p) => <p set:html={nb(p)} />)}</div>
           </section>
         ))}
@@ -56,9 +57,20 @@ const pd = row ? (await getCollection('projects')).find((p) => p.data.slug === r
       <nav class="cnav">
         {row && <a href={`${base}/projects/${row.slug}`}>{c.pj} 프로젝트 전체 보기</a>}
         <span class="sp"></span>
-        {prev && <a href={`${base}/cases/${prev.path}`}>이전 사례: Step {no(prev.stage)} {prev.stageName}</a>}
-        {next && <a href={`${base}/cases/${next.path}`}>다음 사례: Step {no(next.stage)} {next.stageName}</a>}
+        {prev && <a href={`${base}/cases/${prev.path}`}>이전: {prev.title}</a>}
+        {next && <a href={`${base}/cases/${next.path}`}>다음: {next.title}</a>}
       </nav>
     </section>
   </div>
 </Base>
+
+<style>
+  .clead { margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
+  @media print {
+    .clead { margin-top: 1.5mm; font-size: 11pt; }
+    /* 사례 하나 = A4 한 쪽(12-21) — 막대가 있는 사례는 화면 사진을 빼고, 나머지는 사진을 자르지 않고 다 보인다 */
+    :global(.cfig:has(.cbars) .gal) { display: none; }
+    :global(.cfig .gal:not(:has(.pair))), :global(.cfig .gtrack), :global(.cfig .gitem:not(.pair)) { height: auto !important; max-height: none !important; overflow: visible !important; }
+    :global(.cfig .gitem:not(.pair) img) { height: auto !important; max-height: 72mm !important; width: auto !important; max-width: 100%; object-fit: contain !important; margin-inline: auto; }
+  }
+</style>

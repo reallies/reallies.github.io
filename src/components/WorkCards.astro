@@ -1,0 +1,35 @@
+---
+/* 일 카드 묶음 — 첫 화면(서비스 기획용)과 사무판이 함께 사용(12-21). 묶음 제목은 달지 않는다(👤 「할 수 있는 일 이런 워딩으로 하지말고」) */
+import { nb } from '../lib/nb.js';
+interface Props { items: { no: number; title: string; lead: string; href: string }[]; label: string }
+const { items, label } = Astro.props;
+const no = (n: number) => String(n).padStart(2, '0');
+---
+<section class:list={['wcards', { odd: items.length % 2 }]} aria-label={label}>
+  {items.map((c) => (
+    <a class="wcard" href={c.href}>
+      <span class="wno mono">{no(c.no)}</span>
+      <b>{c.title}</b>
+      <span class="wbody" set:html={nb(c.lead)} />
+    </a>
+  ))}
+</section>
+
+<style>
+  .wcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 48px 0 0; padding: 0; }
+  .wcards.odd { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wcard { display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 20px; border: 1px solid var(--hairline); border-top: 2px solid var(--ink); color: inherit; text-decoration: none; background: var(--surface); }
+  .wcard:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .wno { font-size: 12.5px; font-weight: 650; color: var(--accent); }
+  .wcard b { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
+  .wbody { font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+  /* 첫 화면 인쇄본 1쪽 — 카드 넷을 두 줄로 낮춰 프로젝트 표까지 한 쪽에(사무판 인쇄 크기는 office 쪽에서 따로 키운다) */
+  @media print {
+    .wcards { margin-top: 4mm; gap: 2.5mm; }
+    .wcard { padding: 2.5mm 3mm; gap: 0.8mm; break-inside: avoid; }
+    .wno { display: none; }
+    .wcard b { font-size: 10.5pt; }
+    .wbody { font-size: 8.5pt; line-height: 1.45; }
+  }
+  @media screen and (max-width: 760px) { .wcards, .wcards.odd { grid-template-columns: 1fr; } }
+</style>

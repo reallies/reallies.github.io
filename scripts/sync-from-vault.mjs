@@ -303,15 +303,17 @@ async function syncStages() {
     cell[`${parts[0]}|${st}`] = parts[2];
   }
   const rows = cfg.rows.map((r) => ({ ...r, cells: [1, 2, 3].map((i) => cell[`${r.pj}|${i}`] ?? '') }));
+  // 12-21 — 사례 = 원고 `{prefix}`(제목) · `_한줄` · `_필요` · `_한일` · `_결과`(문단 = 원고의 줄). 같은 단계에 사례가 둘일 수 있어 주소(path)는 사례가 먼저다
   const cases = cfg.cases.map((c) => ({
     ...c,
     stageName: cfg.stages.find((s) => s.no === c.stage).name,
-    path: cfg.stages.find((s) => s.no === c.stage).path,
-    // 12-01 개편 — 제목 = 원고 `결론` 칸(웹_단계.md title 대신) · 본문 = 상황 · 한 일 · 결과(문단 = 원고의 빈 줄)
-    title: need(`${c.prefix}_결론`),
-    steps: [['상황', '상황'], ['한일', '한 일'], ['결과', '결과']].map(([k, label]) => ({ label, paras: splitAt(need(`${c.prefix}_${k}`).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean), c.split?.[k] ?? [], `${c.prefix}_${k}`) })),
+    path: c.path ?? cfg.stages.find((s) => s.no === c.stage).path,
+    title: need(c.prefix),
+    lead: need(`${c.prefix}_한줄`),
+    steps: [['필요', '필요했던 이유'], ['한일', '한 일'], ['결과', '결과']].map(([k, label]) => ({ label, paras: need(`${c.prefix}_${k}`).split(/\n+/).map((x) => x.trim()).filter(Boolean) })),
   }));
-  for (const c of cases) if (/\n/.test(c.title)) die(`${c.prefix}_결론 칸은 한 줄이어야 합니다(페이지 제목 자리)`);
+  for (const c of cases) if (/\n/.test(c.title + c.lead)) die(`${c.prefix} 제목 · 한 줄 칸은 한 줄이어야 합니다`);
+  if (new Set(cases.map((c) => c.path)).size !== cases.length) die('사례 주소(path)가 겹칩니다');
   const data = { title: cfg.title, stages: cfg.stages, rows, cases, source: path.relative(VAULT_ROOT, src) };
 
   // 공개 지면 금지 문자 — 마이리얼트립 build.py 금지 목록과 같다

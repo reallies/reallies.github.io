@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import profile from '../../data/profile.json';
 import office from '../../data/office.json';
+import WorkCards from '../../components/WorkCards.astro';
 import { figHtml } from '../../lib/figs.js';
 import { nb, nameCase } from '../../lib/nb.js';
 import QRCode from 'qrcode';
@@ -9,7 +10,7 @@ import QRCode from 'qrcode';
 /* 사무판 — 사무 · 기획 직무용 숨은 페이지(2026-12-08 👤 「너무 서비스 기획자용」 · 볼트 백로그 S-10).
    홈에서 링크하지 않고 검색에서 뺀다(Base office → noindex · astro.config 사이트맵 제외). 지원서 URL 칸 · 첨부용
    문장은 볼트 원고(웹_사무_원고.md) 글자 그대로 · 라벨 · 그림 값은 웹_사무_구성.md(sync → src/data/office.json)
-   인쇄본(scripts/pdf.mjs → hyunseok-oh-portfolio-office.pdf) = 1쪽 할 수 있는 일 → 일마다 한 쪽씩 → 이력 · 자격 · 학력 한 쪽 */
+   인쇄본(scripts/pdf.mjs → hyunseok-oh-portfolio-office.pdf) = 1쪽 일 카드 → 일마다 한 쪽씩 → 이력 · 자격 · 학력 한 쪽 */
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const no = (n) => String(n).padStart(2, '0');
 const plain = (t) => t.replaceAll('**', '');
@@ -22,6 +23,11 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
     <header class="hero">
       <div class="hero-main">
         {office.role && <p class="hero-role">{office.role}</p>}
+        {/* 같은 프로젝트의 두 면(12-21 소통판 1.a) — 사무판에서만 보인다. 누르면 첫 화면이 어두운 화면으로 열린다(Base의 face) */}
+        <nav class="faces" aria-label="포트폴리오 전환">
+          <span aria-current="page">사무</span>
+          <a href={`${base}/`} data-face="dark">AI 기획</a>
+        </nav>
         <h1>{profile.name}</h1>
         <p class="latin" lang="en">{nameCase(profile.name_latin)}</p>
         <div class="hero-cta">
@@ -45,17 +51,7 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
       </dl>
     </header>
 
-    {/* 첫 화면 = 할 수 있는 일 네 가지 + 해 본 증거 한 줄(12-21 · 처음 읽는 사람이 바로 알게) — 카드에서 그 일로 내려간다 */}
-    <section class="ostr" aria-label="할 수 있는 일">
-      <h2 class="ohead">할 수 있는 일</h2>
-      {office.cases.map((c) => (
-        <a class="ocard" href={`#case-${c.no}`}>
-          <span class="olabel mono">{no(c.no)}</span>
-          <b>{c.title}</b>
-          <span class="obody" set:html={nb(c.lead)} />
-        </a>
-      ))}
-    </section>
+    <WorkCards label="대표 사례" items={office.cases.map((c) => ({ no: c.no, title: c.title, lead: c.lead, href: `#case-${c.no}` }))} />
 
     <div id="cases">
       {office.cases.map((c) => (
@@ -114,15 +110,12 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
 </Base>
 
 <style>
-  /* 할 수 있는 일 네 칸 — 첫 쪽(인쇄 1쪽) */
-  .ohead { grid-column: 1 / -1; margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .faces { display: inline-flex; margin: 0 0 22px; border: 1px solid var(--ink); border-radius: 999px; overflow: hidden; font-size: 14px; font-weight: 650; }
+  .faces > * { padding: 9px 18px; color: var(--ink); text-decoration: none; }
+  .faces [aria-current] { background: var(--ink); color: var(--surface); }
+  .faces a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  @media print { .faces { display: none; } }
   .olead { margin: 10px 0 0; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
-  .ostr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 48px 0 0; padding: 0; }
-  .ocard { display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 20px; border: 1px solid var(--hairline); border-top: 2px solid var(--ink); color: inherit; text-decoration: none; background: var(--surface); }
-  .ocard:hover b { text-decoration: underline; text-underline-offset: 3px; }
-  .olabel { font-size: 12.5px; font-weight: 650; color: var(--accent); display: flex; gap: 6px; }
-  .ocard b { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
-  .obody { font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
   #cases { margin-top: 72px; }
   .ocase { padding-top: 56px; scroll-margin-top: 64px; }
   .ocase:first-child { padding-top: 0; }
@@ -131,18 +124,14 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
   .olast { padding-top: 72px; }
   .olast .creds { margin-top: 40px; }
   .osub { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
-  @media (max-width: 760px) {
-    .ostr { grid-template-columns: 1fr; }
-  }
   @media print {
-    .ostr { margin-top: 16mm; gap: 6mm; grid-template-columns: 1fr; }
-    .ocard { padding: 8mm 7mm; break-inside: avoid; display: grid; grid-template-columns: 14mm 1fr; column-gap: 6mm; row-gap: 2mm; align-items: baseline; }
-    .ocard .olabel { grid-row: span 2; font-size: 9pt; }
-    .ocard b { font-size: 15.5pt; }
-    .obody { font-size: 11.5pt; line-height: 1.6; }
+    .office :global(.wcards) { margin-top: 16mm; gap: 6mm; grid-template-columns: 1fr; }
+    .office :global(.wcard) { padding: 8mm 7mm; break-inside: avoid; display: grid; grid-template-columns: 14mm 1fr; column-gap: 6mm; row-gap: 2mm; align-items: baseline; }
+    .office :global(.wcard .wno) { display: block; grid-row: span 2; font-size: 9pt; }
+    .office :global(.wcard b) { font-size: 15.5pt; }
+    .office :global(.wbody) { font-size: 11.5pt; line-height: 1.6; }
     #cases { margin-top: 0; }
     .ocase, .olast { break-before: page; page-break-before: always; padding-top: 0; }
-    .ohead { font-size: 14pt; }
     /* 글이 짧아진 만큼 크게(12-21) — 일 하나 = A4 한 쪽 */
     .ocase .cstep { display: grid; grid-template-columns: 34mm 1fr; gap: 0; padding: 6mm 0; }
     .ocase .cstep h3 { font-size: 12pt; line-height: 1.6; }

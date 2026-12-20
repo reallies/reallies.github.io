@@ -4,6 +4,7 @@ import profile from '../data/profile.json';
 import stages from '../data/stages.json';
 import { getCollection } from 'astro:content';
 import MediaChips from '../components/MediaChips.astro';
+import WorkCards from '../components/WorkCards.astro';
 import AnalysisList from '../components/AnalysisList.astro';
 import { getAnalyses } from '../lib/analysis.js';
 import { nb, nameCase } from '../lib/nb.js';
@@ -32,11 +33,11 @@ const leadOf = (pj, no) => stages.cases.find((c) => c.pj === pj && c.stage === n
         <p class="hero-role">서비스 기획자</p>
         <h1>{profile.name}</h1>
         <p class="latin" lang="en">{nameCase(profile.name_latin)}</p>
-        <p class="thesis">{profile.thesis.split(/(?<=,) /).map((x, i) => <>{i > 0 && ' '}<span class="seg">{x}</span></>)}</p>
+        {/* 이름 아래 한 줄 요약은 뺐다(12-21) — 아래 카드 넷이 그 자리를 맡는다 · profile.thesis는 검색 설명에만 남는다 */}
 
         {/* 12-01 개편 — 카드를 지우고 단계 표를 펼쳐 그 자리에 올렸다 → 버튼은 단계 표(대표 칸 「사례 읽기」가 사례로 가는 길). 인쇄본에서는 숨긴다 */}
         <div class="hero-cta">
-          <a class="btn" href="#overview">대표 사례 보기</a>
+          <a class="btn" href="#overview">프로젝트 보기</a>
           <a class="btn" href={`${base}/hyunseok-oh-portfolio.pdf`} download="오현석_포트폴리오.pdf">포트폴리오 PDF</a>
         </div>
 
@@ -58,6 +59,8 @@ const leadOf = (pj, no) => stages.cases.find((c) => c.pj === pj && c.stage === n
         ))}
       </dl>
     </header>
+
+    <WorkCards label="대표 사례" items={stages.cases.map((c) => ({ no: c.no, title: c.title, lead: c.lead, href: `${base}/cases/${c.path}` }))} />
 
     {/* 단계 × 프로젝트 표 — "어느 단계를 어디서 했나"(04 §3-B · 2026-10-11 D형).
         칸 문장은 볼트 지원서 원고의 「단계표」 칸 그대로(sync). 「→」 = 내가 다음에 한 일 → 한 단계 한 줄로 끊는다
