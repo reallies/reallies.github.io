@@ -23,10 +23,10 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
     <header class="hero">
       <div class="hero-main">
         {office.role && <p class="hero-role">{office.role}</p>}
-        {/* 같은 프로젝트의 두 면(12-21 소통판 1.a) — 첫 화면에도 같은 단추(12-21 👤 이력서 주소를 첫 화면으로). 누르면 첫 화면이 어두운 화면으로 열린다(Base의 face) */}
+        {/* 같은 프로젝트의 두 면(12-21 소통판 1.a) — 첫 화면에도 같은 단추 · 순서는 첫 화면 판 먼저 · 판을 바꿔도 밝기는 그대로(12-21 👤) */}
         <nav class="faces" aria-label="포트폴리오 전환">
-          <span aria-current="page">사무</span>
-          <a href={`${base}/`} data-face="dark">AI 기획</a>
+          <a href={`${base}/`}>서비스 사례<small>기획·분석·운영</small></a>
+          <span aria-current="page">문서·자료<small>예산·요청·자료</small></span>
         </nav>
         <h1>{profile.name}</h1>
         <p class="latin" lang="en">{nameCase(profile.name_latin)}</p>

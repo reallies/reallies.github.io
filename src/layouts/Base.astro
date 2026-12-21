@@ -65,7 +65,7 @@ const schemas = office ? [] : [personSchema, siteSchema, ...jsonld];
   <head>
     <meta charset="utf-8" />
     {/* 고른 테마를 첫 그림 전에 입힌다(늦으면 깜빡인다). 고른 적 없으면 기기 설정을 따른다 */}
-    <script is:inline define:vars={{ office }}>try{if(office)sessionStorage.removeItem('face');const t=sessionStorage.getItem('face')||localStorage.getItem('theme')||(office?'light':'');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+    <script is:inline define:vars={{ office }}>try{sessionStorage.removeItem('face');const t=localStorage.getItem('theme')||'light';document.documentElement.dataset.theme=t==='dark'?'dark':'light'}catch{}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={desc} />
@@ -139,11 +139,11 @@ const schemas = office ? [] : [personSchema, siteSchema, ...jsonld];
       themeBtn.addEventListener('click', () => {
         const next = isDark() ? 'light' : 'dark';
         document.documentElement.dataset.theme = next;
-        try { localStorage.setItem('theme', next); sessionStorage.removeItem('face'); } catch {}
+        try { localStorage.setItem('theme', next); } catch {}
         themeLabel();
       });
 
-      document.querySelectorAll<HTMLElement>('[data-face]').forEach((a) => a.addEventListener('click', () => { try { sessionStorage.setItem('face', a.dataset.face!); } catch {} }));
+      /* 12-21 — 판을 바꿔도 밝기는 그대로(두 판 모두 처음엔 밝게 · 밝기는 ◐ 단추로만 바뀌고 두 판이 같이 기억) */
 
       const dlg = document.getElementById('player') as HTMLDialogElement;
       const frame = dlg.querySelector('.pframe')!;

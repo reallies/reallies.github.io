@@ -1122,8 +1122,9 @@
 }
 
 /* 포트폴리오 두 면 전환 단추(사무 · AI 기획) — 첫 화면과 사무판이 같이 쓴다 */
-.faces { display: inline-flex; margin: 0 0 22px; border: 1px solid var(--ink); border-radius: 999px; overflow: hidden; font-size: 14px; font-weight: 650; }
-.faces > * { padding: 9px 18px; color: var(--ink); text-decoration: none; }
+.faces { display: inline-grid; grid-template-columns: 1fr 1fr; margin: 0 0 22px; border: 1px solid var(--ink); border-radius: 12px; overflow: hidden; font-size: 14px; font-weight: 650; }
+.faces > * { padding: 9px 22px 10px; color: var(--ink); text-decoration: none; text-align: center; line-height: 1.35; }
+.faces small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 450; opacity: 0.72; }
 .faces [aria-current] { background: var(--ink); color: var(--surface); }
 .faces a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media print { .faces { display: none; } }
