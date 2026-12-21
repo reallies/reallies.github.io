@@ -123,16 +123,7 @@
     position: sticky; top: 0; z-index: 10;
     background: var(--paper);
   }
-  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-top: 14px; padding-bottom: 14px; }
-  /* 이름은 줄어들 수 있게(min-width:0), 버튼은 줄지도 줄바꿈되지도 않게.
-     폭이 좁아지면 이름이 먼저 사라지고 버튼은 항상 한 줄로 남는다. */
-  .topbar .who {
-    font-size: 14px; font-weight: 600; color: var(--muted);
-    white-space: nowrap; overflow: hidden; min-width: 0;
-    transition: opacity .25s ease, transform .25s ease;
-  }
-  /* 홈 — 큰 이름이 보이는 동안은 머리 줄 이름을 숨긴다(자리는 유지 · 👤 10-13). 스크립트가 켠 .js 아래에서만 숨긴다 */
-  .js .topbar .who.away { opacity: 0; transform: translateY(-4px); pointer-events: none; }
+  .topbar .wrap { display: flex; align-items: center; justify-content: flex-end; gap: 18px; padding-top: 14px; padding-bottom: 14px; }
   .cta { display: flex; gap: 8px; flex-wrap: nowrap; flex-shrink: 0; }
   .btn {
     font-size: 14px; font-weight: 600; text-decoration: none;
@@ -268,16 +259,13 @@
 
     /* 상단바 — 이름이 두 줄로 깨지고 버튼이 랩되던 문제 */
     .topbar .wrap { gap: 10px; padding-top: 10px; padding-bottom: 10px; }
-    .topbar .who { font-size: 13px; }
     .cta { gap: 6px; }
     .btn { font-size: 12.5px; padding: 8px 10px; }
   }
 
-  /* 좁은 화면 — 이름(홈 링크)은 남기고 버튼 라벨을 줄인다.
-     케이스 페이지에는 히어로가 없어서 이름을 숨기면 홈으로 갈 길이 사라진다. */
+  /* 좁은 화면 — 버튼 라벨을 줄인다 */
   @media (max-width: 560px) {
     .topbar .wrap { gap: 8px; }
-    .topbar .who { font-size: 12px; }
     .cta { gap: 5px; }
     .btn { font-size: 12px; padding: 8px 8px; }
     .btn .wide { display: none; }   /* "포트폴리오 PDF" → "PDF" */

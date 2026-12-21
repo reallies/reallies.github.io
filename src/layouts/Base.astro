@@ -93,9 +93,7 @@ const schemas = office ? [] : [personSchema, siteSchema, ...jsonld];
 
     <div class="topbar">
       <div class="wrap">
-        <a class="who" lang="en" href={office ? `${base}/office/` : `${base}/`} style="text-decoration:none">{nameCase(profile.name_latin)}</a>
-        {/* 홈 첫 화면은 큰 이름이 바로 아래에 있어 머리 줄 이름을 숨겼다가, 큰 이름이 화면 밖으로 나가면 띄운다(👤 10-13 이름 중복) — 스크립트가 없으면 늘 보인다 */}
-        {heroPdf && <script is:inline set:html={`(()=>{const w=document.currentScript.previousElementSibling;if(!w||!('IntersectionObserver'in window))return;document.documentElement.classList.add('js');w.classList.add('away');document.addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('.hero h1');if(!h)return w.classList.remove('away');new IntersectionObserver(([e])=>w.classList.toggle('away',e.isIntersecting)).observe(h);});})()`} />}
+        {/* 머리 줄 영어 이름은 뺐다(12-21 👤 「통일성 있게」) — 두 판 첫 화면 모두 큰 이름이 맡는다 · 사례 글에서 첫 화면으로는 「프로젝트」 단추 */}
         <nav class="cta">
           {office ? <a class="btn" href="#cases">사례</a> : <>
           <a class="btn" href={`${base}/#overview`}>프로젝트</a>
