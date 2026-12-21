@@ -23,7 +23,7 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
     <header class="hero">
       <div class="hero-main">
         {office.role && <p class="hero-role">{office.role}</p>}
-        {/* 같은 프로젝트의 두 면(12-21 소통판 1.a) — 사무판에서만 보인다. 누르면 첫 화면이 어두운 화면으로 열린다(Base의 face) */}
+        {/* 같은 프로젝트의 두 면(12-21 소통판 1.a) — 첫 화면에도 같은 단추(12-21 👤 이력서 주소를 첫 화면으로). 누르면 첫 화면이 어두운 화면으로 열린다(Base의 face) */}
         <nav class="faces" aria-label="포트폴리오 전환">
           <span aria-current="page">사무</span>
           <a href={`${base}/`} data-face="dark">AI 기획</a>
@@ -110,11 +110,6 @@ const qr = await QRCode.toString(pageUrl, { type: 'svg', margin: 4, errorCorrect
 </Base>
 
 <style>
-  .faces { display: inline-flex; margin: 0 0 22px; border: 1px solid var(--ink); border-radius: 999px; overflow: hidden; font-size: 14px; font-weight: 650; }
-  .faces > * { padding: 9px 18px; color: var(--ink); text-decoration: none; }
-  .faces [aria-current] { background: var(--ink); color: var(--surface); }
-  .faces a:hover { text-decoration: underline; text-underline-offset: 3px; }
-  @media print { .faces { display: none; } }
   .olead { margin: 10px 0 0; font-size: 17px; line-height: 1.6; color: var(--ink-soft); }
   #cases { margin-top: 72px; }
   .ocase { padding-top: 56px; scroll-margin-top: 64px; }

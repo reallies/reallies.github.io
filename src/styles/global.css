@@ -1120,3 +1120,10 @@
  .analysis .brief details > summary { display:none; }
  .analysis .brief details::details-content { content-visibility:visible; display:block; }
 }
+
+/* 포트폴리오 두 면 전환 단추(사무 · AI 기획) — 첫 화면과 사무판이 같이 쓴다 */
+.faces { display: inline-flex; margin: 0 0 22px; border: 1px solid var(--ink); border-radius: 999px; overflow: hidden; font-size: 14px; font-weight: 650; }
+.faces > * { padding: 9px 18px; color: var(--ink); text-decoration: none; }
+.faces [aria-current] { background: var(--ink); color: var(--surface); }
+.faces a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media print { .faces { display: none; } }
