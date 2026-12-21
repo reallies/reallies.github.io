@@ -1086,6 +1086,8 @@
 }
 
 .prose details { border-block:1px solid var(--hairline); padding:16px 0; margin:16px 0 28px; }
+/* 제목 밑줄 바로 아래 접힘 칸이 오면 윗선을 빼 선을 하나만 */
+.prose h2 + details { border-top:0; margin-top:0; padding-top:6px; }
 .prose details > summary { font-weight:600; cursor:pointer; line-height:1.6; }
 .prose details[open] > summary { margin-bottom:20px; }
 @media screen and (max-width:899px) {
